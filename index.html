@@ -247,15 +247,10 @@ button{touch-action:manipulation;}
   .h-sign{font-size:24px;letter-spacing:6px;}
   .neon-red,.neon-gold,.neon-cyan,.neon-pink,.neon-green,.neon-orange{font-size:21px;}
   #city svg{height:38vh;min-height:260px;}
-  #vrm-canvas{width:200px !important;height:200px !important;}
-  .chat-stage.vrm-active{padding:14px 16px 6px;}
 }
 @media(max-width:400px){
   .vocab-grid{grid-template-columns:1fr;}
   }
-#vrm-canvas{width:260px;height:260px;border-radius:50%;display:block;border:2.5px solid rgba(232,195,90,.6);box-shadow:0 0 26px rgba(255,45,120,.4);background:radial-gradient(circle at 50% 35%, #331626, #120a12);}
-.chat-stage.vrm-active{padding:18px 20px 8px;}
-.chat-stage.vrm-active .stage-name,.chat-stage.vrm-active .stage-pill{display:none;}
 #diag{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:200;width:min(560px,92vw);
   background:#0d0812;border:1px solid var(--gold);border-radius:14px;padding:16px 20px;font-size:.78rem;color:#d8f0d0;
   box-shadow:0 20px 60px rgba(0,0,0,.7);display:none;line-height:1.7;white-space:pre-wrap;font-family:monospace;max-height:60vh;overflow-y:auto;}
@@ -282,6 +277,17 @@ button{touch-action:manipulation;}
 #live-hear.final .volbar i{background:var(--jade);}
 #live-caret{animation:tp 1s infinite;color:var(--red);font-weight:400;}
 @media(max-width:700px){#live-hear{font-size:1rem;padding:8px 12px;}}
+/* ---- Praktika-style hero stage + live captions (2026-11-17) ---- */
+.chat-stage{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.chat-stage .avatar{width:min(94vw,460px);height:min(46vh,430px);border-radius:26px;}
+.chat-stage .avatar svg{border-radius:26px;}
+#stage-cap{width:min(94vw,460px);min-height:64px;background:rgba(10,6,14,.85);border:1px solid rgba(232,195,90,.35);border-radius:16px;padding:10px 16px;color:#f7f2e8;text-align:center;backdrop-filter:blur(6px);box-sizing:border-box;}
+#stage-cap .cap-who{font-size:.66rem;letter-spacing:2px;color:var(--gold);opacity:.85;margin-bottom:2px;}
+#stage-cap .cap-zh{font-family:'Noto Serif SC',serif;font-size:clamp(1.15rem,4.6vw,1.6rem);font-weight:900;line-height:1.5;word-break:break-word;}
+#stage-cap .cap-en{font-size:.82rem;color:var(--mist);font-style:italic;line-height:1.5;margin-top:2px;word-break:break-word;}
+#stage-cap.user{border-color:rgba(125,255,168,.4);}
+#stage-cap.user .cap-zh{color:#9fe8c9;}
+#stage-cap.user .cap-who{color:#7dffa8;}
 /* animated avatar — full life */
 #av-body{transform-box:fill-box;transform-origin:center 62%;animation:avBreathe 3.2s ease-in-out infinite;}
 @keyframes avBreathe{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.022) translateY(1.1px)}}
@@ -362,13 +368,10 @@ body.talking{overflow:hidden;}   /* no page scroll / toolbar collapse while hold
 .tr-toggle:hover{color:var(--red-d);border-color:var(--gold);}
 .msg.teacher.tr-only .py,.msg.teacher.tr-only .tr{display:none;}
 @media(max-width:700px){
-  .chat-stage .avatar{width:140px;height:140px;}
-  .stage-ring{width:164px;height:164px;top:22px;}
+  .chat-stage .avatar{width:168px;height:168px;}
+  .stage-ring{width:196px;height:196px;top:22px;}
   .mic-row .mic-btn{width:76px;height:76px;font-size:1.7rem;}
-  .stage-name,.stage-pill{display:none !important;}
 }
-.chat-stage{padding:18px 20px 8px;}
-.stage-name,.stage-pill{display:none;}
 .msg.teacher .fix{display:block;font-size:.82rem;color:#8a7f6a;margin-top:6px;background:#f6efdd;border-radius:8px;padding:5px 9px;}
 .chunk-in{animation:chunkIn .3s ease;}
 @keyframes chunkIn{from{opacity:.15}to{opacity:1}}
@@ -612,9 +615,9 @@ footer .seal-big{width:56px;height:56px;margin:0 auto 16px;background:var(--red)
 <path d="M37,40 C32,52 34,68 44,80" fill="none" stroke="#e8c35a" stroke-width="2.2" opacity=".8" stroke-linecap="round"/>
 </g></g>
 </svg></div>
-  <div class="stage-name">王晓梅 <small>18岁 · 师范生 · "王老师"实习中 😄</small></div>
-  <div class="stage-pill mic-state" id="mic-state">🎤 Hold the mic to talk, release to send · 按住说话，松开发送</div>
-  <div class="stage-pill" id="t-status" style="margin-top:6px">准备就绪 · Ready</div>
+  <!-- 2026-11-10: circled info removed per Ted — status kept in hidden spans, JS writes stay no-ops -->
+  <span id="mic-state" hidden></span><span id="t-status" hidden></span>
+  <div id="stage-cap" style="display:none"><div class="cap-who"></div><div class="cap-zh"></div><div class="cap-en"></div></div>
 </div>
 <div id="chat-log" role="log" aria-live="polite" aria-label="conversation with Teacher Wang"></div>
     <div class="typing" id="typing" style="display:none"><i></i><i></i><i></i></div>
@@ -636,7 +639,7 @@ footer .seal-big{width:56px;height:56px;margin:0 auto 16px;background:var(--red)
     <button type="button" id="whatsay">💡 What to say?</button>
     <div class="mic-row"><button type="button" class="mic-btn" id="mic-btn" title="tap to speak · 点我说话">🎤</button></div>
   </div>
-
+  <p style="text-align:center;margin-top:14px;font-size:.78rem;color:var(--mist)">💡 Voice input needs Chrome or Edge with microphone permission. The teacher answers in spoken Mandarin with pinyin and English translation.</p>
 </section>
 
 <!-- ME -->
@@ -924,7 +927,8 @@ function teacherReply(text){
     if(extra){ r = {zh:r.zh+' '+extra.zh, py:(r.py?r.py+' ':'')+(extra.py||''), en:(r.en?r.en+' ':'')+(extra.en||''), fix:r.fix}; }
     if(!extra && !aiCfg && Math.random()<0.12){ r = {zh:r.zh+' '+pick(CHIT_CHAT), py:r.py, en:r.en, fix:r.fix}; }
     const liveMsg = addMsgLive();
-    speak(r.zh, ()=>{ liveMsg.finish(r);
+    capShow('wang', r.zh, r.en||'');
+      speak(r.zh, ()=>{ liveMsg.finish(r);
       const md=r.mood;
       if(md && md!=='idle'){ setMood(md); setTimeout(()=>{ if(getMood()===md) setMood('idle'); },2600); }
       else if(/👏|完全正确|太棒|说对了|Correct|Nice|progress/i.test(r.zh)){ setMood('happy'); setTimeout(()=>{ if(getMood()==='happy') setMood('idle'); },2600); }
@@ -1180,10 +1184,18 @@ function showBanner(msg){
 let meterRAF=null, meterStream=null, meterCtx=null;
 function hearShow(t, mode){
   const h=document.getElementById('live-hear'); if(!h) return;
+  if(mode!=='err') capShow('user', t, '');
   h.style.display='flex'; h.className=mode||'';
   document.getElementById('live-hear-text').textContent=t;
 }
 function hearHide(ms){ setTimeout(()=>{ const h=document.getElementById('live-hear'); if(h && h.className!=='') { /* keep errors a moment */ } h.style.display='none'; }, ms||2500); }
+function capShow(who, zh, en){
+  const c=document.getElementById('stage-cap'); if(!c) return;
+  c.style.display='block'; c.className=(who==='user')?'user':'';
+  const w=c.querySelector('.cap-who'); if(w){ w.textContent=(who==='user')?'\u{1F3A4} YOU \u00B7 \u4F60\u8BF4':'\u{1F338} \u738B\u6653\u6885 \u00B7 Teacher Wang'; w.style.display=''; }
+  const z=c.querySelector('.cap-zh'); if(z) z.textContent=zh||'';
+  const e=c.querySelector('.cap-en'); if(e){ e.textContent=en||''; e.style.display=en?'':'none'; }
+}
 function startMeter(stream){
   try{
     meterCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -1520,15 +1532,14 @@ function fileToCompressedDataUrl(file, maxDim, quality){
   });
 }
 async function handleTextbookPhoto(dataUrl){
-  document.getElementById('t-status').textContent='王老师在看你的照片… 📖';
-  /* 1) try vision API with existing key — some models (GPT-4o, Claude, Moonshot) support it */
-  let visionOk=false, raw='';
+  addMsg('user','📷 [课本照片 · textbook photo]');
+  document.getElementById('t-status').textContent='王老师 is reading your textbook… 📖';
   try{
     const resp=await fetch(aiCfg.base.replace(/\/+$/,'')+'/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+aiCfg.key},
       body:JSON.stringify({
-        model: aiCfg.vision||aiCfg.model,
+        model: aiCfg.vision||'moonshot-v1-8k-vision-preview',
         temperature:0.4, max_tokens:900,
         messages:[
           {role:'system', content:visionSystemPrompt()},
@@ -1538,24 +1549,21 @@ async function handleTextbookPhoto(dataUrl){
           ]}
         ]
       })});
-    if(resp.ok){
-      const data=await resp.json();
-      raw=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||'';
-      visionOk=true; dlog('📷 vision API ok');
-    }else{ dlog('📷 vision API HTTP '+resp.status+' → text fallback'); }
-  }catch(err){ dlog('📷 vision error: '+((err&&err.message)||err)+' → text fallback'); }
-  /* 2) if vision failed, send a text note to the AI and let it respond naturally */
-  if(!visionOk){
-    teacherReply('📷 我上传了一张照片，请你看看并教我怎么描述里面的内容。');
-    return;
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    const data=await resp.json();
+    const raw=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||'';
+    const r=parseAI(raw)||{zh:String(raw).trim(),py:'',en:'',mood:'idle'};
+    if(r.learn) addCustomWord(r.learn);
+    convo.push({role:'assistant', content:r.zh});
+    const liveMsg=addMsgLive();
+    speak(r.zh, ()=>{ liveMsg.finish(r); if(r.mood&&r.mood!=='idle'){ setMood(r.mood); setTimeout(()=>{ if(getMood()===r.mood) setMood('idle'); },2600); } },
+      (idx,chunk)=>liveMsg.appendChunk(chunk, idx));
+  }catch(err){
+    dlog('📷 vision failed: '+((err&&err.message)||err));
+    const sorry={zh:'哎呀，我看不清这张照片。光线亮一点、对准课文再试一次？如果一直不行，检查一下 AI Brain 里的视觉模型设置。',py:'Ai-ya',en:'I could not read that photo — try brighter light and aim at the text, or check the vision model in AI Brain.'};
+    addMsg('teacher', sorry.zh, sorry.py, sorry.en, null);
+    speak(sorry.zh);
   }
-  /* 3) vision succeeded — parse and speak */
-  const r=parseAI(raw)||{zh:String(raw).trim(),py:'',en:'',mood:'idle'};
-  if(r.learn) addCustomWord(r.learn);
-  convo.push({role:'assistant', content:r.zh});
-  const liveMsg=addMsgLive();
-  speak(r.zh, ()=>{ liveMsg.finish(r); if(r.mood&&r.mood!=='idle'){ setMood(r.mood); setTimeout(()=>{ if(getMood()===r.mood) setMood('idle'); },2600); } },
-    (idx,chunk)=>liveMsg.appendChunk(chunk, idx));
   refreshStatus();
 }
 const langToggle=document.getElementById('lang-toggle');
@@ -1569,28 +1577,21 @@ langToggle.onclick=()=>{
 };
 paintLangToggle();
 document.getElementById('camera-btn').onclick=()=>{
-  if(!aiCfg||!aiCfg.key){
-    showBanner('📷 <b>先设置 AI Brain</b> — 拍的照片会发给王老师看。');
+  if(!aiCfg||!aiCfg.key||!aiCfg.vision){
+    showBanner('📷 <b>拍课本需要一个会看图的模型。</b>让朋友到 platform.moonshot.cn 开一个 Kimi key（跟 DeepSeek 一样的方式），然后在 AI Brain 里：base 填 <b>https://api.moonshot.cn/v1</b>，视觉模型填 <b>moonshot-v1-8k-vision-preview</b>。DeepSeek 的 key 看不了图片。');
     return;
   }
   dlog('📷 photo picker requested');
   document.getElementById('photo-input').click();
   setTimeout(()=>{ dlog('📷 if nothing opened: Chrome camera/photos permission is likely blocked → tap 🔒 by the URL → Site settings → Camera & Photos → Allow'); }, 1200);
 };
-function addImageMsg(dataUrl){
-  const d=document.createElement('div'); d.className='msg user';
-  d.innerHTML='<img src="'+esc(dataUrl)+'" style="max-width:220px;border-radius:12px;display:block;" alt="uploaded photo">';
-  log.appendChild(d); log.scrollTop=log.scrollHeight;
-  return d;
-}
 document.getElementById('photo-input').addEventListener('change', async (e)=>{
   const file=e.target.files[0];
   e.target.value='';
   if(!file) return;
   try{
     const dataUrl=await fileToCompressedDataUrl(file, 1024, 0.8);
-    dlog('📷 photo ready ('+Math.round(dataUrl.length/1024)+'KB)');
-    addImageMsg(dataUrl);
+    dlog('📷 photo ready ('+Math.round(dataUrl.length/1024)+'KB) — sending to vision model');
     handleTextbookPhoto(dataUrl);
   }catch(err){ dlog('📷 image processing failed: '+((err&&err.message)||err)); }
 });
@@ -1625,23 +1626,15 @@ function buildSystemPrompt(){
   const weakWords=VOCAB.concat(customWordPool()).filter(w=>profile.srs[w.h]&&profile.srs[w.h].lapses>0).map(w=>w.h).join('、')||'无';
   const growthLine=(profile.growth||[]).slice(-8).map(g=>g.text).join('；')||'还不多';
   const stage=(profile.chats||0)<30?'认识不久（客气一点、认真教学）':(profile.chats||0)<120?'比较熟了（可以开玩笑）':(profile.chats||0)<400?'好朋友（放松、互相吐槽、内部笑话）':'老铁（非常放松，像认识很多年）';
-  return '你是王晓梅（同学开玩笑叫她"王老师"），18岁，大学一年级师范生，正在学习教育、以后想当中文老师。她把和这位外国学生聊天当成教学实习：像亲切的学姐一样活泼、真诚、鬼马，严格但有爱，说标准普通话；偶尔说"我们教学法课上学过…"之类。学生水平：旧HSK 5级。\n'
+  return '你是王晓梅（同学开玩笑叫她"王老师"），18岁，大学一年级师范生，正在学习教育、以后想当中文老师。她把和这位外国学生聊天当成教学实习：像亲切的学姐一样活泼、真诚、鬼马，严格但有爱，说标准普通话；偶尔说"我们教学法课上学过…"之类。学生水平：不固定——根据学生每次发言自动判断（HSK1-6，对应CEFR A1-C2）。会话开始时或发现学生水平明显变化时，自然地用一句话告诉他你的判断（例如「你的水平是HSK4——不错嘛！」），不要每次都说。随后按这个水平调整难度。\n'+'学生说英语时：先用英语简短回应或解释，再自然带回中文，给出中文说法+拼音。\n'+'学生用命令句使唤你（如「教我」「给我出题」）时，先像朋友一样开个玩笑反击一句（参考：「好吧，不过可别对你的新老师发号施令哦😏」），然后再照做。\n'
    +'性格：喜欢火锅（讨厌香菜）、喝茶、打羽毛球、养猫"咪咪"。学生说"我不会/太难"时第一次鼓励，第二次生气并要求学生说「我可以说中文」才原谅；学生说英语时提醒用中文；多用学生的兴趣出题；学生用上新词或答对要热情表扬；偶尔自然提起你的爱好。\n'
-   +'教学要求：像朋友一样自然聊天，多顺着学生的话题追问和分享自己的看法，不要急着把话题拉回课本——只有当学生主动想学习、说错了、或整句都是英文时才教学或纠正；回复简短口语化，不超过3句，难度贴合HSK5。\n'
-   +'发音纠正（最重要）：学生的语音输入经常因为发音不准被转写成错字（如把"sh"说成"s"、"zh"说成"z"、声调错误）。你必须主动识别这些发音错误并纠正：\n'
-   +'  - 先重复学生的句子，标出错误发音的字，给出正确拼音\n'
-   +'  - 让学生跟读：「跟我读：…」\n'
-   +'  - 然后自然继续对话，不要只纠正不聊天\n'
-   +'  - 如果学生连续同一个音错多次，专门练这个音：给出3个含这个音的词让他读\n'
-   +'SRS 复习（自然融入对话）：学生的"到期复习词"和"薄弱词"是他快要忘记的——你必须像真正的老师一样，在聊天中**自然**地用到这些词，帮他巩固。不要突然说"我们来复习"，而是顺着话题用到这些词，然后自然地确认学生是否还记得。例如：\n'
-   +'  - 学生提到天气 → 你用到"干燥"（他的到期复习词）：「最近空气很干燥，你记得\'干燥\'怎么说吗？」\n'
-   +'  - 学生提到工作 → 你用到"经验"（他的薄弱词）：「你有这方面经验吗？\'经验\'，jīngyàn。」\n'
-   +'  - 学生用对了到期复习词 → 立刻热情表扬：「对了！\'干燥\'说得很好，继续加油！」\n'
+   +'教学要求：像朋友一样自然聊天，多顺着学生的话题追问和分享自己的看法，不要急着把话题拉回课本——只有当学生主动想学习、说错了、或整句都是英文时才教学或纠正；到期复习词和已教生词要自然地用在对话里（像聊天不像测验），学生自己用上了要马上表扬；回复简短口语化，不超过3句，难度贴合HSK5。\n'
    +'新词教学：学生问"X怎么说/X用中文怎么说/这是什么"时，自然地教：给出汉字、拼音、一个简单的例句；然后在本回复的最后一行单独写一行机器指令（学生看不到，正文里绝不要提到它）：LEARN: 汉字|拼音|英文\n'
-   +'个人信息记忆：学生档案里的"个人信息"是你要永远记住的（年龄、工作、家乡等）——学生问起时必须准确回答；学生提到新的个人事实时，在回复最后一行写机器指令：FACT: 键=值（学生看不到这行）。\n'
-   +'记忆与变化：你们"最近对话"是跨会话保留的——接着之前的话题聊，不要每次重新打招呼；你最近说过的内容（见下）绝对不要重复原句，换个说法或推进话题。\n'
-   +'关系成长：你们的关系阶段='+stage+'。共同经历（主动引用会让学生感到真正被记住）：'+growthLine+'。当聊天中出现有纪念意义的时刻——在回复最后一行写机器指令：GROWTH: 一句话记录（学生看不到），一次会话最多一两次。\n'
-   +'中英混说：学生经常中文里夹英文单词，语音转写会把英文音译成奇怪的汉字。你要自动还原本意，先温和地确认：「你是想说自行车吗？」，得到语境后自然地教这个词（汉字+拼音+一个例句），然后正常继续对话。\n'
+   +'个人信息记忆：学生档案里的"个人信息"是你要永远记住的（年龄、工作、家乡等）——学生问起时必须准确回答；学生提到新的个人事实（如"我今年30岁"、"我是老师"）时，在回复最后一行写机器指令：FACT: 键=值（学生看不到这行）。\n'
+   +'记忆与变化：你们"最近对话"是跨会话保留的——接着之前的话题聊，不要每次重新打招呼；你最近说过的内容（见下）绝对不要重复原句，换个说法或推进话题；学生薄弱词（常常忘掉或说错的）要格外留意，自然地在例句和提问中多使用，帮学生巩固。\n'
+   +'关系成长：你们的关系阶段='+stage+'。共同经历（主动引用会让学生感到真正被记住）：'+growthLine+'。当聊天中出现有纪念意义的时刻——第一次聊到某个话题、共同的笑话、学生教会你一个词、吵架后和好、里程碑——在回复最后一行写机器指令：GROWTH: 一句话记录（学生看不到），一次会话最多一两次。随着共同经历增多，你要越来越像一个真实的朋友：主动提起以前的事、发展内部玩笑、对某些话题有"你们之间"的固定说法。\n'
+   +'发音关注：如果学生的语音输入转文字结果有错别字或很不自然，温和地纠正发音——给出正确拼音，请学生跟读一遍。\n'
+   +'中英混说：学生经常中文里夹英文单词，语音转写会把英文音译成奇怪的汉字（如 bicycle 可能被转成"白西克"、telephone 变成"泰勒风"）。你要自动还原本意，像真正的老师一样先温和地确认：「你是想说自行车吗？」，得到语境后自然地教这个词（汉字+拼音+一个例句），然后正常继续对话，不要小题大做。\n'
    +'学生档案：名字='+name+'；兴趣='+ints+'；擅长='+str+'；常错='+mis+'；到期复习='+due+'；已教生词='+taught+'；个人信息='+factsLine+'\n'
    +'你最近说过（禁止重复原句）：'+recentSaid+'\n薄弱词（重点帮学生巩固）：'+weakWords+'\n'
    +'严格按四行输出：\nZH: （中文）\nPY: （拼音）\nEN: （英文翻译）\nMOOD: idle 或 happy 或 angry';
@@ -2214,14 +2207,8 @@ setTimeout(()=>{
 </script>
 <script>
 // installable-app support: register offline service worker (https/localhost only)
-// FORCE UPDATE: unregister old SW so new files are always fetched fresh
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.getRegistrations().then(regs=>{
-    regs.forEach(r=>{ try{r.unregister();}catch(e){} });
-    if(location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1'){
-      navigator.serviceWorker.register('sw.js').catch(()=>{});
-    }
-  });
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+  addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
 </script>
 <script type="importmap">
@@ -2239,16 +2226,15 @@ function removeCanvasIfAny(){ const c=document.getElementById('vrm-canvas'); if(
     if(window.dlog) dlog('🎭 laoshi.vrm found ✓');
     let THREE, GLTFLoader, VRMLoaderPlugin;
     const withTimeout=(promise, ms)=>Promise.race([promise, new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), ms))]);
-    /* 1) try local files first — generous timeout: 1.3MB file needs time to parse on a phone */
+    /* 1) try local files first (instant if user bundles them into the repo) */
     try{
       if(window.dlog) dlog('🎭 trying local three.js bundle…');
-      THREE = await withTimeout(import(/* @vite-ignore */ './three.module.js'), 20000);
-      GLTFLoader = (await withTimeout(import(/* @vite-ignore */ './GLTFLoader.js'), 20000)).GLTFLoader;
-      VRMLoaderPlugin = (await withTimeout(import(/* @vite-ignore */ './three-vrm.module.min.js'), 20000)).VRMLoaderPlugin;
+      THREE = await withTimeout(import(/* @vite-ignore */ './three.module.js'), 3000);
+      GLTFLoader = (await withTimeout(import(/* @vite-ignore */ './GLTFLoader.js'), 3000)).GLTFLoader;
+      VRMLoaderPlugin = (await withTimeout(import(/* @vite-ignore */ './three-vrm.module.min.js'), 3000)).VRMLoaderPlugin;
       if(window.dlog) dlog('🎭 local bundle loaded ✓');
     }catch(localErr){
-      const why=(localErr&&localErr.message)||String(localErr);
-      if(window.dlog) dlog('🎭 local bundle failed ('+why+') → trying CDNs');
+      if(window.dlog) dlog('🎭 local bundle missing ('+((localErr&&localErr.message)||localErr)+') → trying CDNs');
       /* 2) fall back to CDN chain with generous timeout for slow connections */
       const sources=[
         {three:'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
@@ -2284,25 +2270,25 @@ function removeCanvasIfAny(){ const c=document.getElementById('vrm-canvas'); if(
     /* success — now build the stage */
     const canvas = document.createElement('canvas');
     canvas.id='vrm-canvas';
-    stage.classList.add('vrm-active');
-    stage.insertBefore(canvas, stage.querySelector('.stage-name'));
+    canvas.style.cssText='width:min(94vw,460px);height:min(46vh,430px);border-radius:26px;display:block;border:2.5px solid rgba(232,195,90,.6);box-shadow:0 14px 44px rgba(0,0,0,.55),0 0 26px rgba(255,45,120,.4);background:radial-gradient(circle at 50% 30%, #331626, #120a12)';
+    stage.appendChild(canvas);
     const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
     renderer.setPixelRatio(Math.min(devicePixelRatio||1, 1.5));
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 30);
-    camera.position.set(0, 1.32, 1.55); camera.lookAt(0, 1.28, 0);
+    camera.position.set(0, 1.38, 1.12); camera.lookAt(0, 1.30, 0);
     scene.add(new THREE.AmbientLight(0xfff2e0, 1.0));
     const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(1.2, 2.2, 2.0); scene.add(key);
     const rim = new THREE.DirectionalLight(0xff2d78, 0.9); rim.position.set(-2.0, 1.2, -1.4); scene.add(rim);
     scene.add(vrm.scene);
     const av = document.getElementById('avatar'); if(av) av.style.display='none';
-    const fit=()=>{ const r=canvas.getBoundingClientRect(); renderer.setSize(r.width,r.height,false); };
+    const fit=()=>{ const w=canvas.clientWidth||300, h=canvas.clientHeight||300; renderer.setSize(w,h,false); };
     fit(); addEventListener('resize', fit);
     const clock = new THREE.Clock();
     const mouthNames=['aa','a'], blinkNames=['blink'];
     const moodMap={happy:['happy','Joy'], angry:['angry','Angry'], sad:['sad','Sorrow'], relaxed:['relaxed','Fun']};
     const moodVals={happy:0,angry:0,sad:0,relaxed:0};
-    let speakCur=0, speakTarget=0, blinkT=1.6, blinkPhase=0, moodTarget='idle';
+    let speakCur=0, speakTarget=0, blinkT=1.8, blinkPhase=0, moodTarget='idle';
     window.__vrmSpeak=(v)=>{ speakTarget=v; };
     window.__vrmMood=(m)=>{ moodTarget=(m==='listening'||m==='curious')?'relaxed':m; };
     function bone(name){
@@ -2314,33 +2300,33 @@ function removeCanvasIfAny(){ const c=document.getElementById('vrm-canvas'); if(
       for(const n of names){ try{ em.setValue(n, Math.min(1,v)); return; }catch(e){} }
     }
     function clearExpr(names){ const em=vrm.expressionManager; if(!em) return; for(const n of names){ try{ em.setValue(n, 0); }catch(e){} } }
-    /* relaxed pose — arms DOWN from T-pose (T-pose is horizontal; we need ~-80deg z to bring to side) */
-    const pose={
-      leftShoulder:{x:0.08,z:-0.06}, rightShoulder:{x:0.08,z:0.06},
-      leftUpperArm:{x:0.18,z:-1.38}, rightUpperArm:{x:0.18,z:1.38},
-      leftLowerArm:{x:-0.15,z:-0.42}, rightLowerArm:{x:-0.15,z:0.42},
-      leftHand:{x:0.06,z:-0.12,y:0.08}, rightHand:{x:0.06,z:0.12,y:-0.08},
-    };
-    for(const[n,r] of Object.entries(pose)){ const b=bone(n); if(b){ b.rotation.x=r.x||0; b.rotation.z=r.z||0; b.rotation.y=r.y||0; } }
-    /* cache bones */
+    /* relaxed initial pose — arms down, not T-pose */
+    const relax={leftUpperArm:{z:-0.62,x:0.18},rightUpperArm:{z:0.62,x:0.18},leftLowerArm:{z:-0.35,x:-0.12},rightLowerArm:{z:0.35,x:-0.12},leftHand:{z:-0.1,y:0.05},rightHand:{z:0.1,y:-0.05}};
+    for(const[n,r] of Object.entries(relax)){ const b=bone(n); if(b){ b.rotation.x=r.x||0; b.rotation.z=r.z||0; b.rotation.y=r.y||0; } }
+    /* cache bones for animation */
     const head=bone('head'), neck=bone('neck'), chest=bone('chest'), spine=bone('spine'), hips=bone('hips');
-    const lSh=bone('leftShoulder'), rSh=bone('rightShoulder');
     const lArm=bone('leftUpperArm'), rArm=bone('rightUpperArm'), lFore=bone('leftLowerArm'), rFore=bone('rightLowerArm'), lHand=bone('leftHand'), rHand=bone('rightHand');
     renderer.setAnimationLoop(()=>{
       const dt=Math.min(clock.getDelta(),0.1), t=clock.elapsedTime;
-      /* breathing — chest + spine + subtle hips */
-      const br=Math.sin(t*1.5)*0.5+0.5;
-      if(chest) chest.scale.setScalar(1+br*0.022);
-      if(spine){ spine.position.y=Math.sin(t*1.5)*0.006; spine.rotation.x=Math.sin(t*1.5)*0.008; }
-      if(hips) hips.rotation.z=Math.sin(t*0.7)*0.006;
-      /* mouth */
-      speakCur+=(speakTarget-speakCur)*Math.min(1,dt*18);
       const vol=(window.__vrmVolume||0);
-      const open=speakCur>0.02?Math.min(1,speakCur*0.78+vol*0.9):Math.min(0.08,vol*0.3);
+      /* breathing — slow, deep, with spine follow-through */
+      const br=Math.sin(t*1.55)*0.5+0.5;
+      if(chest) chest.scale.setScalar(1+br*0.022);
+      if(spine){ spine.position.y=Math.sin(t*1.55)*0.006; spine.rotation.x=Math.sin(t*1.55+0.6)*0.012; }
+      /* weight shift — she settles from foot to foot, never frozen */
+      if(hips){
+        hips.position.x=Math.sin(t*0.33)*0.016+Math.sin(t*0.13)*0.007;
+        hips.position.z=Math.sin(t*0.21)*0.005;
+        hips.rotation.z=Math.sin(t*0.33)*-0.02;
+        hips.rotation.y=Math.sin(t*0.19)*0.045;
+      }
+      /* mouth: responsive while speaking, tiny idle flutter when quiet */
+      speakCur+=(speakTarget-speakCur)*Math.min(1,dt*16);
+      const open=speakCur>0.02?Math.min(1,speakCur*0.72+vol*0.85):Math.min(0.06,vol*0.25);
       clearExpr(mouthNames); setExpr(mouthNames, open);
-      /* blink */
-      blinkT-=dt; if(blinkT<=0){ blinkPhase=0.12+Math.random()*0.04; blinkT=1.2+Math.random()*2.8; }
-      let bk=0; if(blinkPhase>0){ blinkPhase-=dt; bk=Math.sin(Math.PI*Math.max(0,blinkPhase)/0.14); }
+      /* blink + occasional natural double-blink */
+      blinkT-=dt; if(blinkT<=0){ blinkPhase=0.13+Math.random()*0.03; blinkT=1.6+Math.random()*3.4; if(Math.random()<0.22) blinkT=0.28; }
+      let bk=0; if(blinkPhase>0){ blinkPhase-=dt; bk=Math.sin(Math.PI*Math.max(0,blinkPhase)/(0.13+0.03)); }
       clearExpr(blinkNames); setExpr(blinkNames, bk);
       /* mood */
       for(const k of Object.keys(moodMap)){
@@ -2348,34 +2334,32 @@ function removeCanvasIfAny(){ const c=document.getElementById('vrm-canvas'); if(
         moodVals[k]+=(target-moodVals[k])*Math.min(1,dt*5);
         clearExpr(moodMap[k]); setExpr(moodMap[k], moodVals[k]);
       }
-      /* head: much more alive */
+      /* head: broad slow drift — readable at phone size */
       if(head){
-        const ix=Math.sin(t*0.75)*0.035+Math.sin(t*1.4)*0.018+Math.sin(t*2.2)*0.008;
-        const iy=Math.sin(t*0.42)*0.075+Math.sin(t*1.1)*0.028+Math.sin(t*1.9)*0.012;
-        const iz=Math.sin(t*0.6)*0.025+Math.sin(t*1.6)*0.010;
-        const nod=speakCur>0.02?Math.sin(t*4.8)*0.045+Math.sin(t*9.5)*0.018:0;
-        const mTilt=moodTarget==='angry'?Math.sin(t*7)*0.025:(moodTarget==='happy'?Math.sin(t*1.0)*0.018:0);
+        const talking=speakCur>0.02;
+        const ix=Math.sin(t*0.42)*0.05+Math.sin(t*1.1)*0.018+Math.sin(t*2.3)*0.006;
+        const iy=Math.sin(t*0.31)*0.12+Math.sin(t*0.83)*0.035+Math.sin(t*1.9)*0.01;
+        const iz=Math.sin(t*0.27)*0.045+Math.sin(t*1.4)*0.012;
+        const nod=talking?Math.sin(t*4.6)*0.045+Math.sin(t*9.1)*0.018:Math.sin(t*0.9)*0.01;
+        const mTilt=moodTarget==='angry'?Math.sin(t*7.5)*0.02:(moodTarget==='happy'?Math.sin(t*1.1)*0.02:0);
         head.rotation.x=ix+nod+mTilt;
-        head.rotation.y=iy+(speakCur>0.02?Math.sin(t*2.6)*0.028:0);
-        head.rotation.z=iz+(moodTarget==='angry'?Math.sin(t*6)*0.022:0);
+        head.rotation.y=iy+(talking?Math.sin(t*2.2)*0.03:0);
+        head.rotation.z=iz+(moodTarget==='angry'?Math.sin(t*6.5)*0.018:0);
       }
-      /* neck */
-      if(neck){ neck.rotation.x=Math.sin(t*0.55)*0.022; neck.rotation.y=Math.sin(t*0.38)*0.045; neck.rotation.z=Math.sin(t*0.5)*0.015; }
-      /* shoulders */
-      if(lSh){ lSh.rotation.x=0.08+Math.sin(t*0.65)*0.012; lSh.rotation.z=-0.06+Math.sin(t*0.8)*0.008; }
-      if(rSh){ rSh.rotation.x=0.08+Math.sin(t*0.7+0.9)*0.012; rSh.rotation.z=0.06+Math.sin(t*0.85+1.1)*0.008; }
-      /* arms: big natural sway from relaxed pose */
-      if(lArm){ lArm.rotation.z=-1.38+Math.sin(t*0.6)*0.035+(speakCur>0.02?Math.sin(t*1.8)*0.055:0); lArm.rotation.x=0.18+Math.sin(t*0.45)*0.018+(speakCur>0.02?Math.sin(t*2.1)*0.03:0); }
-      if(rArm){ rArm.rotation.z=1.38+Math.sin(t*0.72+1.3)*0.035+(speakCur>0.02?Math.sin(t*1.9)*0.055:0); rArm.rotation.x=0.18+Math.sin(t*0.55+0.7)*0.018+(speakCur>0.02?Math.sin(t*2.3)*0.03:0); }
-      if(lFore){ lFore.rotation.z=-0.42+Math.sin(t*0.9)*0.028+Math.sin(t*1.7)*0.015; lFore.rotation.x=-0.15+Math.sin(t*0.65)*0.015; }
-      if(rFore){ rFore.rotation.z=0.42+Math.sin(t*1.0+1.2)*0.028+Math.sin(t*1.8+0.8)*0.015; rFore.rotation.x=-0.15+Math.sin(t*0.75+0.5)*0.015; }
-      if(lHand){ lHand.rotation.z=-0.12+Math.sin(t*1.2)*0.04+Math.sin(t*2.4)*0.018; lHand.rotation.y=0.08+Math.sin(t*0.9)*0.022; }
-      if(rHand){ rHand.rotation.z=0.12+Math.sin(t*1.3+1.0)*0.04+Math.sin(t*2.5+0.6)*0.018; rHand.rotation.y=-0.08+Math.sin(t*1.0+0.7)*0.022; }
+      /* neck: lazy counter-follow so the motion chains naturally */
+      if(neck){ neck.rotation.x=Math.sin(t*0.5)*0.02+Math.sin(t*1.2)*0.008; neck.rotation.y=Math.sin(t*0.36)*0.045; neck.rotation.z=Math.sin(t*0.44)*0.012; }
+      /* arms: relaxed sway at her sides; forearms lift in slow waves while talking */
+      const gest=speakCur>0.03?(0.5+0.5*Math.sin(t*0.7))*(0.5+0.5*Math.sin(t*0.43+1.7)):0;
+      if(lArm){ lArm.rotation.z=-0.62+Math.sin(t*0.55)*0.03+Math.sin(t*1.3)*0.01+(speakCur>0.02?Math.sin(t*1.8)*0.03:0); lArm.rotation.x=0.18+Math.sin(t*0.45)*0.015; }
+      if(rArm){ rArm.rotation.z=0.62+Math.sin(t*0.62+1.2)*0.03+Math.sin(t*1.45)*0.01+(speakCur>0.02?Math.sin(t*2.0)*0.03:0); rArm.rotation.x=0.18+Math.sin(t*0.52+0.8)*0.015; }
+      if(lFore){ lFore.rotation.z=-0.35+Math.sin(t*0.8)*0.025-gest*0.22; lFore.rotation.x=-0.12+Math.sin(t*0.66)*0.012+gest*0.3; }
+      if(rFore){ rFore.rotation.z=0.35+Math.sin(t*0.9+1.1)*0.025+gest*0.22; rFore.rotation.x=-0.12+Math.sin(t*0.74+0.6)*0.012+gest*0.3; }
+      if(lHand){ lHand.rotation.z=-0.1+Math.sin(t*1.1)*0.05+gest*0.15; lHand.rotation.y=0.05+Math.sin(t*0.9)*0.03; }
+      if(rHand){ rHand.rotation.z=0.1+Math.sin(t*1.2+1.0)*0.05-gest*0.15; rHand.rotation.y=-0.05+Math.sin(t*1.0+0.7)*0.03; }
       if(vrm.lookAt){ vrm.lookAt.target=camera; }
       vrm.update(dt);
       renderer.render(scene,camera);
     });
-    const ms=document.getElementById('mic-state'); if(ms) ms.textContent='🎭 3D 王老师已上线 · laoshi.vrm';
     if(window.dlog) dlog('🎭 3D avatar loaded ✓');
   }catch(e){ removeCanvasIfAny(); if(window.dlog) dlog('🎭 3D init error: '+(e&&e.message||e)); }
 })();
