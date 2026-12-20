@@ -397,6 +397,7 @@ body.talking{overflow:hidden;}   /* no page scroll / toolbar collapse while hold
 footer{text-align:center;padding:60px 24px 40px;color:var(--mist);font-size:.82rem;position:relative;z-index:2;}
 footer .seal-big{width:56px;height:56px;margin:0 auto 16px;background:var(--red);border-radius:10px;display:grid;place-items:center;color:#fff;font-family:'Noto Serif SC',serif;font-weight:900;font-size:1.4rem;box-shadow:0 8px 24px rgba(200,54,27,.4);}
 </style>
+<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.8.2/dist/es-module-shims.min.js"></script>
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -2217,10 +2218,25 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
 <script type="module">
 /* 3D lifelike teacher: VRM model + three.js. Falls back to the 2D SVG avatar silently. */
 if(window.dlog) dlog('🎭 3D module starting');
-function removeCanvasIfAny(){ const c=document.getElementById('vrm-canvas'); if(c) c.remove(); const av=document.getElementById('avatar'); if(av) av.style.display=''; }
+function removeCanvasIfAny(){ const c=document.getElementById('vrm-canvas'); if(c) c.remove(); const av=document.getElementById('avatar'); if(av) av.style.display=''; const l=document.getElementById('vrm-loading'); if(l) l.remove(); }
+/* global error trap for 3D debugging */
+window.addEventListener('unhandledrejection', (e) => {
+  if(window.dlog) dlog('🎭 UNHANDLED: ' + (e.reason && e.reason.message || e.reason));
+});
 (async function initAvatar3D(){
   try{
     if(window.dlog) dlog('🎭 probing laoshi.vrm…');
+    /* show loading state so user knows 3D is coming */
+    const stageEl = document.querySelector('.chat-stage');
+    if(stageEl && !document.getElementById('vrm-loading')){
+      const loadDiv = document.createElement('div');
+      loadDiv.id = 'vrm-loading';
+      loadDiv.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,6,14,.9);border-radius:26px;z-index:10;color:var(--gold);font-size:.9rem;letter-spacing:1px;';
+      loadDiv.innerHTML = '<div style="text-align:center"><div style="font-size:2rem;margin-bottom:8px">🎭</div><div>Loading 3D teacher…<br><span style="font-size:.7rem;opacity:.7">首次加载约需10-30秒</span></div></div>';
+      const stageWrap = stageEl.querySelector('.avatar') || stageEl;
+      if(stageWrap.parentElement) stageWrap.parentElement.style.position = 'relative';
+      stageWrap.appendChild(loadDiv);
+    }
     const probe = await fetch('./laoshi.vrm', {method:'HEAD'}).catch(()=>null);
     if(!probe || !probe.ok){ removeCanvasIfAny(); if(window.dlog) dlog('🎭 3D: laoshi.vrm not found at repo root'); return; }
     if(window.dlog) dlog('🎭 laoshi.vrm found ✓');
@@ -2229,22 +2245,41 @@ function removeCanvasIfAny(){ const c=document.getElementById('vrm-canvas'); if(
     /* 1) try local files first (instant if user bundles them into the repo) */
     try{
       if(window.dlog) dlog('🎭 trying local three.js bundle…');
-      THREE = await withTimeout(import(/* @vite-ignore */ './three.module.js'), 3000);
-      GLTFLoader = (await withTimeout(import(/* @vite-ignore */ './GLTFLoader.js'), 3000)).GLTFLoader;
-      VRMLoaderPlugin = (await withTimeout(import(/* @vite-ignore */ './three-vrm.module.min.js'), 3000)).VRMLoaderPlugin;
+      /* Use script tag injection instead of import() to avoid MIME type issues on GitHub Pages */
+      const loadScript = (src) => new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.type = 'module';
+        s.src = src;
+        s.onload = () => res(window.__three_module);
+        s.onerror = () => rej(new Error('script load failed: ' + src));
+        document.head.appendChild(s);
+      });
+      /* For module scripts, we need to use import() but with cache-busting and error handling */
+      const importWithFallback = async (url, globalCheck) => {
+        try { return await import(/* @vite-ignore */ url + '?v=' + Date.now()); }
+        catch(e) {
+          if(window.dlog) dlog('🎭 import failed for ' + url + ': ' + e.message);
+          throw e;
+        }
+      };
+      THREE = await withTimeout(importWithFallback('./three.module.js'), 5000);
+      GLTFLoader = (await withTimeout(importWithFallback('./GLTFLoader.js'), 5000)).GLTFLoader;
+      VRMLoaderPlugin = (await withTimeout(importWithFallback('./three-vrm.module.min.js'), 5000)).VRMLoaderPlugin;
       if(window.dlog) dlog('🎭 local bundle loaded ✓');
     }catch(localErr){
       if(window.dlog) dlog('🎭 local bundle missing ('+((localErr&&localErr.message)||localErr)+') → trying CDNs');
       /* 2) fall back to CDN chain with generous timeout for slow connections */
+      if(window.dlog) dlog('🎭 local failed, trying CDN fallbacks…');
       const sources=[
+        /* esm.sh bundles and resolves all imports server-side — most reliable for mobile */
+        {three:'https://esm.sh/three@0.160.0',
+         gltf:'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js',
+         vrm:'https://esm.sh/@pixiv/three-vrm@3.1.0'},
         {three:'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
          gltf:'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js',
          vrm:'https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.0/lib/three-vrm.module.min.js'},
         {three:'https://unpkg.com/three@0.160.0/build/three.module.js',
          gltf:'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js',
-         vrm:'https://unpkg.com/@pixiv/three-vrm@3.1.0/lib/three-vrm.module.min.js'},
-        {three:'https://cdn.staticfile.org/three.js/0.160.0/three.module.min.js',
-         gltf:'https://cdn.staticfile.org/three.js/0.160.0/examples/jsm/loaders/GLTFLoader.js',
          vrm:'https://unpkg.com/@pixiv/three-vrm@3.1.0/lib/three-vrm.module.min.js'},
       ];
       let ok=false, lastErr='';
@@ -2282,6 +2317,7 @@ function removeCanvasIfAny(){ const c=document.getElementById('vrm-canvas'); if(
     const rim = new THREE.DirectionalLight(0xff2d78, 0.9); rim.position.set(-2.0, 1.2, -1.4); scene.add(rim);
     scene.add(vrm.scene);
     const av = document.getElementById('avatar'); if(av) av.style.display='none';
+    const loadEl = document.getElementById('vrm-loading'); if(loadEl) loadEl.remove();
     const fit=()=>{ const w=canvas.clientWidth||300, h=canvas.clientHeight||300; renderer.setSize(w,h,false); };
     fit(); addEventListener('resize', fit);
     const clock = new THREE.Clock();
